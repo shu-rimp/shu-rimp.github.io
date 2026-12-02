@@ -29,15 +29,13 @@ image:
 
 저는 그중 **클래스 결제와 쿠폰**을 맡았습니다. 결제창을 띄우고, 결제가 끝나면 결제 정보를 저장하고, 회원을 수강생으로 등록하고, 쓴 쿠폰을 사용 처리하는 부분입니다.
 
-| 항목 | 2022 원본 |
-|---|---|
-| 기간 | 2022년 9월 ~ 10월 |
-| 인원 | 7명 |
-| 스택 | Java 11, Spring 5.3 (XML 설정), MyBatis 3.5, JSP, Oracle |
-| 결제 | 아임포트(현 포트원) |
-| 내 담당 | 클래스 결제, 쿠폰 |
-
-이번 리메이크는 **제가 맡았던 클래스·결제·쿠폰 부분만** 혼자 다시 만든 것입니다. 대시보드, 커뮤니티, 소셜 로그인처럼 다른 팀원이 만든 기능은 넣지 않았습니다.
+| 항목    | 2022 원본                                                |
+| ------- | -------------------------------------------------------- |
+| 기간    | 2022년 9월 ~ 10월                                        |
+| 인원    | 7명                                                      |
+| 스택    | Java 11, Spring 5.3 (XML 설정), MyBatis 3.5, JSP, Oracle |
+| 결제    | 아임포트(현 포트원)                                      |
+| 내 담당 | 클래스 결제, 쿠폰                                        |
 
 > 원본 코드는 비교할 때 기준이 흔들리지 않도록 커밋 [`8d4509a`](https://github.com/weeeeeeet/weet/tree/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4)(2022-10-07, 프로젝트 마지막 커밋)로 고정해서 인용합니다.
 
@@ -121,16 +119,16 @@ public String savePayment(Payment payment, String classId, String userId, String
 
 질문을 하나씩 확인해 보니 실제로 뚫리는 곳이 8개였습니다. 링크는 모두 고정 커밋의 해당 줄로 걸었습니다.
 
-| # | 원본 코드 | 결과 | 다룰 편 |
-|---|---|---|---|
-| 1 | [실패를 `return "FAIL:02"` 문자열로 처리](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/service/PayServiceImpl.java#L57-L63) | 예외가 없으니 **반쯤 저장된 채 커밋** (결제 기록은 있는데 수강 등록은 없음) | #2 |
-| 2 | [`ServiceException extends Exception`](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/exception/ServiceException.java#L5) | Spring은 기본적으로 **checked 예외에는 롤백하지 않음** | #2 |
-| 3 | [`status == "paid"`만 확인](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L99-L101), 금액 검증 없음 | 브라우저에서 금액을 바꾸면 **100원에 수강 등록** | #2 |
-| 4 | [`userId`를 요청 파라미터로 받음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L86) | 남의 계정으로 결제·수강 등록 가능 | #2 |
-| 5 | [쿠폰 사용 UPDATE에 미사용 조건 없음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/resources/com/weet/app/pay/mapper/CouponMapper.xml#L57-L65) | 이미 쓴 쿠폰을 계속 재사용 | #3 |
-| 6 | [정원 확인 없이 수강생 INSERT](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/resources/com/weet/app/pay/mapper/PayMapper.xml#L43-L56) | 정원 초과 판매 | #3 |
-| 7 | [검증 흐름 전체에 중복 요청 방어 없음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L82-L117) | 요청이 두 번 오면 수강 등록도 두 번 | #3 |
-| 8 | [환불 API가 `return null`](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L129-L135) | 환불 미구현 | #4 |
+| #   | 원본 코드                                                                                                                                                                                          | 결과                                                                        | 다룰 편 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------- |
+| 1   | [실패를 `return "FAIL:02"` 문자열로 처리](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/service/PayServiceImpl.java#L57-L63)      | 예외가 없으니 **반쯤 저장된 채 커밋** (결제 기록은 있는데 수강 등록은 없음) | #2      |
+| 2   | [`ServiceException extends Exception`](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/exception/ServiceException.java#L5)              | Spring은 기본적으로 **checked 예외에는 롤백하지 않음**                      | #2      |
+| 3   | [`status == "paid"`만 확인](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L99-L101), 금액 검증 없음 | 브라우저에서 금액을 바꾸면 **100원에 수강 등록**                            | #2      |
+| 4   | [`userId`를 요청 파라미터로 받음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L86)                | 남의 계정으로 결제·수강 등록 가능                                           | #2      |
+| 5   | [쿠폰 사용 UPDATE에 미사용 조건 없음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/resources/com/weet/app/pay/mapper/CouponMapper.xml#L57-L65)         | 이미 쓴 쿠폰을 계속 재사용                                                  | #3      |
+| 6   | [정원 확인 없이 수강생 INSERT](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/resources/com/weet/app/pay/mapper/PayMapper.xml#L43-L56)                   | 정원 초과 판매                                                              | #3      |
+| 7   | [검증 흐름 전체에 중복 요청 방어 없음](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L82-L117)      | 요청이 두 번 오면 결제·수강 등록도 두 번                                    | #3      |
+| 8   | [환불 API가 `return null`](https://github.com/weeeeeeet/weet/blob/8d4509ac7d2c8a2299b1f04f91a12b808693b0c4/src/main/java/com/weet/app/pay/controller/PayController.java#L129-L135)                 | 환불 미구현                                                                 | #4      |
 
 1~4번은 "실패하면 되돌리고, 클라이언트가 보낸 값은 믿지 않는다"는 기본기의 문제이고, 5~7번은 요청이 동시에 들어올 때만 드러나는 문제입니다. 8번은 기능 자체가 비어 있었습니다.
 
@@ -144,7 +142,7 @@ public PayController() {
 }
 ```
 
-테스트 전용 키라 실제 결제에 쓸 수는 없었지만, 공개 레포에 시크릿을 그대로 올린 습관은 운영 키였다면 그대로 사고가 됐을 것입니다. 리메이크에서는 토스 키를 환경 변수로만 받고, 서버의 `.env`와 GitHub Secrets에만 둡니다.
+공개 레포라 누구나 볼 수 있는 상태였습니다. 리메이크에서는 토스 키를 환경 변수로만 받고, 서버의 `.env`와 GitHub Secrets에만 둡니다.
 
 ---
 
@@ -187,17 +185,17 @@ fun `같은 쿠폰으로 서로 다른 클래스를 동시에 주문하면 하�
 
 ## 기술 스택 비교: 2022 vs 2026
 
-| 항목 | 2022 원본 | 2026 리메이크 | 바꾼 이유 |
-|---|---|---|---|
-| 언어 | Java 11 | Kotlin 2.4 (JVM 21) | |
-| 프레임워크 | Spring 5.3 + XML 설정 | Spring Boot 4.2 | |
-| 데이터 접근 | MyBatis 3.5 | Spring Data JPA + QueryDSL | 상태 전이 규칙을 엔티티에 모으기 위해 |
-| DB | Oracle | PostgreSQL 17 + Flyway | 부분 유니크 인덱스로 "환불 뒤 재수강"을 DB 제약으로 표현 |
-| 화면 | JSP | 정적 HTML + 바닐라 JS | Spring이 `static/`을 그대로 서빙, 같은 도메인이라 CORS 불필요 |
-| 결제 | 아임포트 | 토스페이먼츠 | 서버가 승인해야 결제가 끝나는 구조라 **승인 전에** 검증할 수 있음 |
-| 인증 | `HttpSession`에 직접 저장 | Spring Security 세션 | |
-| 테스트 | JUnit 5, 단정문 없는 로그 확인 | JUnit 5, Testcontainers, MockMvc | |
-| 배포 | - | docker compose, nginx, Cloudflare, GitHub Actions | |
+| 항목        | 2022 원본                      | 2026 리메이크                                     | 바꾼 이유                                                         |
+| ----------- | ------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------- |
+| 언어        | Java 11                        | Kotlin 2.4 (JVM 21)                               |                                                                   |
+| 프레임워크  | Spring 5.3 + XML 설정          | Spring Boot 4.2                                   |                                                                   |
+| 데이터 접근 | MyBatis 3.5                    | Spring Data JPA + QueryDSL                        | 상태 전이 규칙을 엔티티에 모으기 위해                             |
+| DB          | Oracle                         | PostgreSQL 17 + Flyway                            | 부분 유니크 인덱스로 "환불 뒤 재수강"을 DB 제약으로 표현          |
+| 화면        | JSP                            | 정적 HTML + 바닐라 JS                             | Spring이 `static/`을 그대로 서빙, 같은 도메인이라 CORS 불필요     |
+| 결제        | 아임포트                       | 토스페이먼츠                                      | 서버가 승인해야 결제가 끝나는 구조라 **승인 전에** 검증할 수 있음 |
+| 인증        | `HttpSession`에 직접 저장      | Spring Security 세션                              |                                                                   |
+| 테스트      | JUnit 5, 단정문 없는 로그 확인 | JUnit 5, Testcontainers, MockMvc                  |                                                                   |
+| 배포        | -                              | docker compose, nginx, Cloudflare, GitHub Actions |                                                                   |
 
 가장 큰 변화는 결제사입니다. 원본의 아임포트 연동은 **결제가 끝난 뒤** 서버가 결과를 조회해서 확인하는 흐름이었습니다. 검증에 실패하면 이미 빠져나간 돈을 다시 취소해야 합니다. 토스페이먼츠는 결제창 인증이 끝나도 **서버가 승인 API를 불러야** 결제가 확정됩니다. 그래서 금액이나 주문자가 맞지 않으면 승인을 부르지 않으면 되고, 돈은 처음부터 나가지 않습니다. 이 차이는 2편에서 자세히 다룹니다.
 
@@ -245,11 +243,11 @@ PENDING ──승인 시작──▶ CONFIRMING ──승인 성공──▶ PAI
 
 ## 시리즈 구성
 
-| 편 | 내용 | 허점 |
-|---|---|---|
-| **#1** | 4년 전 결제 코드를 다시 읽고 허점 8개를 찾았습니다 (이 글) | 전체 |
-| [#2](/posts/weet-remake-2/) | 롤백되지 않는 트랜잭션과 클라이언트를 믿은 결제 | 1, 2, 3, 4 |
-| [#3](/posts/weet-remake-3/) | 정원 초과, 쿠폰 재사용, 중복 결제: 결제 동시성 문제 | 5, 6, 7 |
-| [#4](/posts/weet-remake-4/) | 결제 승인을 트랜잭션 3개로 나눈 이유와 복구 스케줄러, 환불 | 8 |
+| 편     | 내용                                                       | 허점       |
+| ------ | ---------------------------------------------------------- | ---------- |
+| **#1** | 4년 전 결제 코드를 다시 읽고 허점 8개를 찾았습니다 (이 글) | 전체       |
+| #2     | 롤백되지 않는 트랜잭션과 클라이언트를 믿은 결제            | 1, 2, 3, 4 |
+| #3     | 정원 초과, 쿠폰 재사용, 중복 결제: 동시성                  | 5, 6, 7    |
+| #4     | 결제 승인 3단계 트랜잭션과 복구 스케줄러, 환불             | 8          |
 
 다음 편에서는 `return "FAIL:02"`가 왜 반쯤 저장된 데이터를 남기는지, 그리고 금액과 회원 id를 클라이언트에게서 받지 않도록 바꾼 과정을 다룹니다.
